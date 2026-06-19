@@ -6,6 +6,7 @@ class Nave {
     var combustible = 10000
     //litros
     method combustible() = combustible 
+    method cargarCombustible(cant) {combustible += combustible}
     method velocidad() = velocidad
     method acelerar(rapidez){
         velocidad = (velocidad + rapidez).max(1)
@@ -29,6 +30,8 @@ class Nave {
       direccion = (direccion - 1).max(-10)
     }
     method prepararViaje()
+    method estaTranquila() = combustible >= 4000 and velocidad < 12000
+    method recibirAmenaza()
 }
 class Baliza inherits Nave{
     var baliza = "azul"
@@ -37,10 +40,15 @@ class Baliza inherits Nave{
       baliza = colorNuevo
     }
     override method prepararViaje() {
-      baliza = "verde"
+      self.cambiarColorDeBaliza("verde")
       direccion = 0
       combustible += 30000
       self.acelerar(5000)
+    }
+    override method estaTranquila() = super() and baliza != "rojo"
+    override method recibirAmenaza() {
+      self.irHaciaElSol()
+      self.cambiarColorDeBaliza("rojo")
     }
 }
 class Pasajeros inherits Nave {
@@ -67,6 +75,11 @@ class Pasajeros inherits Nave {
         self.acercarseUnPocoAlSol()
         combustible += 30000
         self.acelerar(5000)
+    }
+    override method recibirAmenaza() {
+      self.acelerar(velocidad)
+      self.descargarComida(2 * cantPasajeros)
+      self.descargarComida(cantPasajeros)
     }
 }
 class Combate inherits Nave {
@@ -105,5 +118,27 @@ class Combate inherits Nave {
       self.emitirMensaje("Saliendo en misión")
       combustible += 30000
       
+    }
+    override method estaTranquila() = super() and not misilesDesplegados
+    override method recibirAmenaza() {
+      self.acercarseUnPocoAlSol()
+      self.acercarseUnPocoAlSol()
+      self.emitirMensaje("Amenaza recibida")
+    }
+}
+class Hospital inherits Pasajeros {
+  var property quirofanosListos = false
+  override method estaTranquila() = super() and not quirofanosListos
+  override method recibirAmenaza() { 
+      super() 
+      self.quirofanosListos(true)
+    }
+}
+class Sigilosa inherits Combate {
+  override method estaTranquila() = super() and visible
+  override method recibirAmenaza() {
+      super()
+      self.desplegarMisiles()
+      self.ponerseInvisible()
     }
 }
